@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focus Timer</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Background Animation Layer -->
+    <div class="bg-layer">
+        <div class="bg-blob blob-1"></div>
+        <div class="bg-blob blob-2"></div>
+        <div class="bg-blob blob-3"></div>
+        <canvas id="particles-canvas"></canvas>
+    </div>
+
+    <!-- Main Application Container -->
+    <main class="app-container">
+        
+        <!-- Toolbar (Top) -->
+        <header class="toolbar">
+            <button id="btn-theme" class="icon-btn" title="Toggle Theme" aria-label="Toggle Theme">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            </button>
+            <div class="spacer"></div>
+            <button id="btn-mute" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+            </button>
+            <button id="btn-fullscreen" class="icon-btn" title="Toggle Fullscreen (F)" aria-label="Toggle Fullscreen">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
+            </button>
+        </header>
+
+        <!-- Timer Display Area -->
+        <section class="timer-section">
+            <div class="progress-ring-container">
+                <svg class="progress-ring" viewBox="0 0 400 400" width="100%" height="100%">
+                    <circle class="progress-ring__background" stroke="currentColor" stroke-width="8" fill="transparent" r="190" cx="200" cy="200"/>
+                    <circle class="progress-ring__circle" stroke="currentColor" stroke-width="12" fill="transparent" r="190" cx="200" cy="200"/>
+                </svg>
+                
+                <!-- Setup View -->
+                <div id="setup-view" class="view active">
+                    <div class="time-inputs">
+                        <div class="input-group">
+                            <input type="number" id="input-hours" min="0" max="99" value="00" aria-label="Hours">
+                            <label>H</label>
+                        </div>
+                        <span class="colon">:</span>
+                        <div class="input-group">
+                            <input type="number" id="input-minutes" min="0" max="59" value="25" aria-label="Minutes">
+                            <label>M</label>
+                        </div>
+                        <span class="colon">:</span>
+                        <div class="input-group">
+                            <input type="number" id="input-seconds" min="0" max="59" value="00" aria-label="Seconds">
+                            <label>S</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Running View -->
+                <div id="running-view" class="view">
+                    <div class="time-display" id="time-display">
+                        <span id="display-hours">00</span>
+                        <span class="colon blinking">:</span>
+                        <span id="display-minutes">25</span>
+                        <span class="colon blinking">:</span>
+                        <span id="display-seconds">00</span>
+                    </div>
+                    <div class="progress-text" id="progress-text">100%</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Controls Area -->
+        <section class="controls-section">
+            
+            <!-- Setup Controls -->
+            <div id="setup-controls" class="control-group active">
+                <button class="preset-btn" data-min="5">5m</button>
+                <button class="preset-btn" data-min="15">15m</button>
+                <button class="preset-btn" data-min="25">25m</button>
+                <button class="preset-btn" data-min="50">50m</button>
+                <button id="btn-start" class="primary-btn btn-large" title="Start Timer (Enter)">Start</button>
+            </div>
+
+            <!-- Running Controls -->
+            <div id="running-controls" class="control-group">
+                <button id="btn-sub-1m" class="secondary-btn" title="Subtract 1 Minute">-1m</button>
+                <button id="btn-pause-resume" class="primary-btn btn-large" title="Pause/Resume (Space)">Pause</button>
+                <button id="btn-stop" class="secondary-btn" title="Stop Timer (Esc)">Stop</button>
+                <button id="btn-reset" class="secondary-btn" title="Reset (R)">Reset</button>
+                <button id="btn-add-1m" class="secondary-btn" title="Add 1 Minute">+1m</button>
+                <button id="btn-add-5m" class="secondary-btn" title="Add 5 Minutes">+5m</button>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Completion Overlay -->
+    <div id="completion-overlay" class="overlay hidden">
+        <canvas id="confetti-canvas"></canvas>
+        <div class="completion-content">
+            <h1 class="glow-text">Time's Up!</h1>
+            <p>Session completed successfully.</p>
+            <button id="btn-dismiss" class="primary-btn">Continue</button>
+        </div>
+    </div>
+
+    <script src="script.js" type="module"></script>
+</body>
+</html>
